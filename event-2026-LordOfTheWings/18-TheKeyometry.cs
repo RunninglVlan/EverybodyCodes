@@ -4,10 +4,32 @@
 // https://everybody.codes/event/2026/quests/18
 Test.Run((notes, part, expected) => {
     var stacks = notes.Split(Environment.NewLine).Select(Stack.From).ToArray();
+    // Log(stacks);
     int material = CastKey(stacks);
     Assert.ActualEqualsExpected(material, expected);
 });
 return;
+
+void Log(Stack[] stacks) {
+    Console.Clear();
+    int height = stacks.Max(it => it.Squares) + 1;
+    foreach (var stack in stacks) {
+        Console.CursorLeft = stack.Column;
+        for (int row = height - stack.Squares; row < height; row++) {
+            Console.CursorTop = row;
+            Console.Write('#');
+            Console.CursorLeft--;
+        }
+        Console.CursorTop = height;
+        var number = stack.Column.ToString();
+        foreach (char c in number) {
+            Console.Write(c);
+            Console.CursorLeft--;
+            Console.CursorTop++;
+        }
+    }
+    Console.CursorLeft = 0;
+}
 
 int CastKey(Stack[] stacks) {
     var result = 0;
