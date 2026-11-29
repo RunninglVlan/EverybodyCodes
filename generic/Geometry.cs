@@ -45,6 +45,14 @@ static class Screen {
         _ => throw new ArgumentOutOfRangeException(nameof(direction), $"Unexpected: {direction}")
     };
 
+    public static char ToChar(Point direction) => direction switch {
+        _ when direction == UP => '^',
+        _ when direction == DOWN => 'v',
+        _ when direction == LEFT => '<',
+        _ when direction == RIGHT => '>',
+        _ => throw new ArgumentException($"Unsupported direction: {direction}")
+    };
+
     public static Point TurnLeft(Point direction) => new(direction.Y, -direction.X);
     public static Point TurnRight(Point direction) => new(-direction.Y, direction.X);
 }

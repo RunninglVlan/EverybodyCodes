@@ -9,7 +9,7 @@ using System.Diagnostics;
 Test.Run((notes, part, expected) => {
     var grid = new Grid();
     grid.Read(notes);
-    int steps = grid.PathToTarget();
+    int steps = part == 1 ? grid.PathToTarget() : grid.PathToTargetAndBack();
     Assert.ActualEqualsExpected(steps, expected);
 });
 
@@ -19,6 +19,7 @@ class Grid {
     readonly HashSet<Point> walkableCells = [];
 
     public void Read(string grid) {
+        Test.Log(grid, color: ConsoleColor.Gray);
         string[] rows = grid.Split(Environment.NewLine);
         int width = rows[0].Length, height = rows.Length;
         for (var y = 0; y < height; y++) {
@@ -39,5 +40,25 @@ class Grid {
         IEnumerable<Point> Next(Point current) {
             return Point.Directions4.Select(it => current + it).Where(it => walkableCells.Contains(it));
         }
+    }
+
+    public int PathToTargetAndBack() {
+        var current = start;
+        var direction = Screen.DOWN;
+        Test.Log((current, Screen.ToChar(direction), "start"));
+        while (current != end) {
+            bool canGoForward = walkableCells.Contains(current + direction);
+            var directionRight = Screen.TurnRight(direction);
+            bool canGoRight = walkableCells.Contains(current + directionRight);
+            var directionLeft = Screen.TurnLeft(direction);
+            (current, direction) = (canGoForward, canGoRight) switch {
+                (_, true) => (current + directionRight, directionRight),
+                (true, _) => (current + direction, direction),
+                _ => (current, directionLeft)
+            };
+            Test.Log((current, Screen.ToChar(direction)));
+            Test.Step();
+        }
+        throw new NotImplementedException();
     }
 }
