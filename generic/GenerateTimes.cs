@@ -5,7 +5,7 @@
 // LOC excludes blank lines and lines whose first non-whitespace characters are //.
 //
 // Usage:
-//   dotnet run Report.cs  -> reads the times file and writes the table next to it (see the paths below)
+//   dotnet run GenerateTimes.cs  -> reads the times file and writes the table next to it (see the paths below)
 //
 // The "Local Time" column in the raw data is cumulative within a quest, so the time
 // of each part is the difference between it and the previous part.
