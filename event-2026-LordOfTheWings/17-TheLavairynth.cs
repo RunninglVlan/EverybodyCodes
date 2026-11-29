@@ -4,12 +4,13 @@
 #:include ../generic/Geometry.cs
 
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 
 // https://everybody.codes/event/2026/quests/17
 Test.Run((notes, part, expected) => {
     var grid = new Grid();
     grid.Read(notes);
-    int steps = part == 1 ? grid.PathToTarget() : grid.PathToTargetAndBack();
+    int steps = part == 1 ? grid.ShortestPath() : grid.PathFollowingEdge(part);
     Assert.ActualEqualsExpected(steps, expected);
 });
 
@@ -34,7 +35,7 @@ class Grid {
         end = new Point(width - 1, height - 1);
     }
 
-    public int PathToTarget() {
+    public int ShortestPath() {
         var path = Pathfinding<Point>.Shortest(start, end, Next);
         return path?.Count - 1 ?? throw new UnreachableException();
 
@@ -43,10 +44,21 @@ class Grid {
         }
     }
 
-    public int PathToTargetAndBack() {
+    [SuppressMessage("ReSharper", "ConvertIfStatementToReturnStatement")]
+    public int PathFollowingEdge(int part) {
         var source = new Move(start, Screen.DOWN);
         var target = new Move(end, Screen.RIGHT);
-        return FollowRightEdge(source, target) + FollowRightEdge(target, source);
+        int targetSteps = FollowRightEdge(source, target);
+        int sourceSteps = FollowRightEdge(target, source);
+        bool loop = part == 2;
+        bool shortestToTarget = part == 3;
+        if (loop) {
+            return targetSteps + sourceSteps;
+        }
+        if (shortestToTarget) {
+            return int.Min(targetSteps, sourceSteps);
+        }
+        throw new UnreachableException();
     }
 
     int FollowRightEdge(Move current, Move target) {
