@@ -10,10 +10,7 @@ Test.Run((notes, part, expected) => {
     };
     var tablets = new Tablets(string.Concat(Enumerable.Repeat(notes, copies)));
     tablets.GroupByShade();
-    long result = part switch {
-        1 => tablets.Flips,
-        _ => tablets.Flipped
-    };
+    long result = part == 1 ? tablets.Flips : tablets.Flipped;
     Assert.ActualEqualsExpected(result, expected);
 });
 
