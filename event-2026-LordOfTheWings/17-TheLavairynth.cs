@@ -43,20 +43,21 @@ class Grid {
     }
 
     public int PathToTargetAndBack() {
-        var current = start;
-        var direction = Screen.DOWN;
-        Test.Log((current, Screen.ToChar(direction), "start"));
-        while (current != end) {
-            bool canGoForward = walkableCells.Contains(current + direction);
-            var directionRight = Screen.TurnRight(direction);
-            bool canGoRight = walkableCells.Contains(current + directionRight);
-            var directionLeft = Screen.TurnLeft(direction);
-            (current, direction) = (canGoForward, canGoRight) switch {
-                (_, true) => (current + directionRight, directionRight),
-                (true, _) => (current + direction, direction),
-                _ => (current, directionLeft)
-            };
-            Test.Log((current, Screen.ToChar(direction)));
+        (Point point, Point direction) current = (start, Screen.DOWN);
+        Test.Log((current.point, Screen.ToChar(current.direction), "start"));
+        while (current.point != end) {
+            bool canGoForward = walkableCells.Contains(current.point + current.direction);
+            var directionRight = Screen.TurnRight(current.direction);
+            bool canGoRight = walkableCells.Contains(current.point + directionRight);
+            if (canGoRight) {
+                current.point += directionRight;
+                current.direction = directionRight;
+            } else if (!canGoForward) {
+                current.direction = Screen.TurnLeft(current.direction);
+            } else {
+                current.point += current.direction;
+            }
+            Test.Log((current.point, Screen.ToChar(current.direction)));
             Test.Step();
         }
         throw new NotImplementedException();
