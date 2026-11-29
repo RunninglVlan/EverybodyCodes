@@ -1,7 +1,8 @@
 ﻿#!/usr/bin/env dotnet
 #:include ../generic/Test.cs
 
-Test.LogEnabled = false;
+Test.From = "Part II Example";
+Test.Until = "Part II";
 // https://everybody.codes/event/2026/quests/18
 Test.Run((notes, _, expected) => {
     var stacks = notes.Split(Environment.NewLine).SelectMany(Stack.From).ToArray();
