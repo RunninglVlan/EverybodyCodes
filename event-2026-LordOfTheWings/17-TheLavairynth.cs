@@ -46,7 +46,7 @@ class Grid {
     public int PathToTargetAndBack() {
         (Point point, Point direction) current = (start, Screen.DOWN);
         var target = (start, Screen.LEFT);
-        var steps = 0;
+        var steps = 4;
         Log(current, steps);
         while (current != target) {
             bool canGoForward = walkableCells.Contains(current.point + current.direction);
@@ -63,12 +63,13 @@ class Grid {
                 steps++;
             }
             Log(current, steps);
-            Test.Step();
+            // Test.Step();
         }
         return steps;
     }
 
     void Log((Point point, Point direction) current, int steps) {
+        return;
         Console.CursorTop = current.point.Y;
         Console.CursorLeft = current.point.X;
         Console.ForegroundColor = ConsoleColor.Red;
