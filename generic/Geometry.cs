@@ -1,4 +1,5 @@
 ﻿readonly record struct Point(int X, int Y) {
+    public static readonly Point ZERO = new(0, 0);
     static readonly Point UP = new(0, 1);
     static readonly Point DOWN = new(0, -1);
     static readonly Point LEFT = new(-1, 0);
