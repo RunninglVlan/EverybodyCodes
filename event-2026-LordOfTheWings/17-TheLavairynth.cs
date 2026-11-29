@@ -14,13 +14,13 @@ Test.Run((notes, part, expected) => {
 });
 
 class Grid {
-    int width, height;
+    readonly Point start = Point.ZERO;
+    Point end;
     readonly HashSet<Point> walkableCells = [];
 
     public void Read(string grid) {
         string[] rows = grid.Split(Environment.NewLine);
-        width = rows[0].Length;
-        height = rows.Length;
+        int width = rows[0].Length, height = rows.Length;
         for (var y = 0; y < height; y++) {
             for (var x = 0; x < width; x++) {
                 if (rows[y][x] != '#') {
@@ -29,16 +29,15 @@ class Grid {
                 walkableCells.Add(new Point(x, y));
             }
         }
+        end = new Point(width - 1, height - 1);
     }
 
     public int PathToTarget() {
-        var start = Point.ZERO;
-        var end = new Point(width - 1, height - 1);
         var path = Pathfinding<Point>.Shortest(start, end, Next);
         return path?.Count - 1 ?? throw new UnreachableException();
-    }
 
-    IEnumerable<Point> Next(Point current) {
-        return Point.Directions4.Select(it => current + it).Where(it => walkableCells.Contains(it));
+        IEnumerable<Point> Next(Point current) {
+            return Point.Directions4.Select(it => current + it).Where(it => walkableCells.Contains(it));
+        }
     }
 }
