@@ -19,6 +19,7 @@ class Grid {
     readonly HashSet<Point> walkableCells = [];
 
     public void Read(string grid) {
+        Console.Clear();
         Test.Log(grid, color: ConsoleColor.Gray);
         string[] rows = grid.Split(Environment.NewLine);
         int width = rows[0].Length, height = rows.Length;
@@ -44,22 +45,36 @@ class Grid {
 
     public int PathToTargetAndBack() {
         (Point point, Point direction) current = (start, Screen.DOWN);
-        Test.Log((current.point, Screen.ToChar(current.direction), "start"));
-        while (current.point != end) {
+        var target = (start, Screen.LEFT);
+        var steps = 0;
+        Log(current, steps);
+        while (current != target) {
             bool canGoForward = walkableCells.Contains(current.point + current.direction);
             var directionRight = Screen.TurnRight(current.direction);
             bool canGoRight = walkableCells.Contains(current.point + directionRight);
             if (canGoRight) {
                 current.point += directionRight;
                 current.direction = directionRight;
+                steps++;
             } else if (!canGoForward) {
                 current.direction = Screen.TurnLeft(current.direction);
             } else {
                 current.point += current.direction;
+                steps++;
             }
-            Test.Log((current.point, Screen.ToChar(current.direction)));
+            Log(current, steps);
             Test.Step();
         }
-        throw new NotImplementedException();
+        return steps;
+    }
+
+    void Log((Point point, Point direction) current, int steps) {
+        Console.CursorTop = current.point.Y;
+        Console.CursorLeft = current.point.X;
+        Console.ForegroundColor = ConsoleColor.Red;
+        Console.Write(Screen.ToChar(current.direction));
+        Console.CursorTop = end.Y + 1;
+        Console.CursorLeft = 0;
+        Test.Log($"steps: {steps}");
     }
 }
