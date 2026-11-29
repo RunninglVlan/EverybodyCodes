@@ -41,32 +41,23 @@ int CastKey(Stack[] stacks) {
         if (i + 1 >= stacks.Length) {
             break;
         }
-        if (i < highest) {
-            var nextHigher = current;
-            for (int j = i + 1; j < stacks.Length; j++) {
-                var stack = stacks[j];
-                if (stack.Squares > nextHigher.Squares) {
-                    nextHigher = stack;
-                    i = j;
-                    break;
-                }
+        bool higher = i < highest;
+        var next = higher ? current : stacks[++i];
+        for (int j = i + 1; j < stacks.Length; j++) {
+            var stack = stacks[j];
+            if (stack.Squares <= next.Squares) {
+                continue;
             }
-            int times = nextHigher.Column - current.Column - 1;
-            result += current.Squares * times;
-            Test.Log((result, "next higher", nextHigher.Column), 1);
-        } else {
-            var nextHighest = stacks[++i];
-            for (int j = i + 1; j < stacks.Length; j++) {
-                var stack = stacks[j];
-                if (stack.Squares > nextHighest.Squares) {
-                    nextHighest = stack;
-                    i = j;
-                }
+            next = stack;
+            i = j;
+            if (higher) {
+                break;
             }
-            int times = nextHighest.Column - current.Column - 1;
-            result += nextHighest.Squares * times;
-            Test.Log((result, "next highest", nextHighest.Column), 1);
         }
+        int times = next.Column - current.Column - 1;
+        int min = int.Min(current.Squares, next.Squares);
+        result += min * times;
+        Test.Log((result, "next", higher ? "higher" : "highest", next.Column), 1);
     }
     return result;
 }
