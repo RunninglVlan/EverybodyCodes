@@ -1,5 +1,5 @@
 ﻿Quest	Part	Global Rank	Global Score	Global Time	Local Time
-99	42d 08h 33m 07s 119ms	12d 11h 31m 21s 550ms
+99	53d 23h 13m 09s 148ms	12d 15h 09m 47s 045ms
 1	I	245	0	15h 03m 12s 315ms	41m 34s 099ms
 II	227	0	15h 28m 28s 415ms	1h 06m 50s 199ms
 III	217	0	15h 37m 44s 844ms	1h 16m 06s 628ms
@@ -48,3 +48,6 @@ III	130	21	8d 22h 26m 28s 236ms	5d 11h 19m 30s 568ms
 16	I	185	0	9d 14h 53m 45s 633ms	2h 50m 07s 489ms
 II	176	0	9d 15h 29m 38s 754ms	3h 26m 00s 610ms
 III	143	8	10d 11h 38m 22s 037ms	23h 34m 43s 893ms
+17	I	192	0	11d 11h 31m 49s 384ms	30m 12s 850ms
+II	180	0	11d 14h 19m 36s 256ms	3h 17m 59s 722ms
+III	159	0	11d 14h 40m 02s 029ms	3h 38m 25s 495ms
