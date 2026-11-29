@@ -11,27 +11,6 @@ Test.Run((notes, _, expected) => {
 });
 return;
 
-void Log(Stack[] stacks) {
-    Console.Clear();
-    int height = stacks.Max(it => it.Squares) + 1;
-    foreach (var stack in stacks) {
-        Console.CursorLeft = stack.Column;
-        for (int row = height - stack.Squares; row < height; row++) {
-            Console.CursorTop = row;
-            Console.Write('#');
-            Console.CursorLeft--;
-        }
-        Console.CursorTop = height;
-        var number = stack.Column.ToString();
-        foreach (char c in number) {
-            Console.Write(c);
-            Console.CursorLeft--;
-            Console.CursorTop++;
-        }
-    }
-    Console.CursorLeft = 0;
-}
-
 long CastKey(Stack[] stacks) {
     int maxSquares = stacks.Max(it => it.Squares);
     int[] highestStacks = [.. stacks.Index().Where(it => it.Item.Squares == maxSquares).Select(it => it.Index)];
