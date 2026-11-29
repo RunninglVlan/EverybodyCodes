@@ -32,13 +32,7 @@ void Log(Stack[] stacks) {
 }
 
 int CastKey(Stack[] stacks) {
-    (int i, int value) maxSquares = (-1, -1);
-    for (var i = 0; i < stacks.Length; i++) {
-        var stack = stacks[i];
-        if (maxSquares.i == -1 || stack.Squares > maxSquares.value) {
-            maxSquares = (i, stack.Squares);
-        }
-    }
+    int highest = stacks.Index().MaxBy(it => it.Item.Squares).Index;
     var result = 0;
     for (var i = 0;;) {
         var current = stacks[i];
@@ -47,7 +41,7 @@ int CastKey(Stack[] stacks) {
         if (i + 1 >= stacks.Length) {
             break;
         }
-        if (i < maxSquares.i) {
+        if (i < highest) {
             var nextHigher = current;
             for (int j = i + 1; j < stacks.Length; j++) {
                 var stack = stacks[j];
