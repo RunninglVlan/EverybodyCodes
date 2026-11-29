@@ -44,38 +44,42 @@ class Grid {
     }
 
     public int PathToTargetAndBack() {
-        (Point point, Point direction) current = (start, Screen.DOWN);
-        var target = (start, Screen.LEFT);
-        var steps = 4;
+        var source = new Move(start, Screen.DOWN);
+        var target = new Move(end, Screen.RIGHT);
+        return FollowRightEdge(source, target) + FollowRightEdge(target, source);
+    }
+
+    int FollowRightEdge(Move current, Move target) {
+        var steps = 2;
         Log(current, steps);
         while (current != target) {
-            bool canGoForward = walkableCells.Contains(current.point + current.direction);
-            var directionRight = Screen.TurnRight(current.direction);
-            bool canGoRight = walkableCells.Contains(current.point + directionRight);
+            bool canGoForward = walkableCells.Contains(current.Point + current.Direction);
+            var directionRight = Screen.TurnRight(current.Direction);
+            bool canGoRight = walkableCells.Contains(current.Point + directionRight);
             if (canGoRight) {
-                current.point += directionRight;
-                current.direction = directionRight;
+                current = new Move(current.Point + directionRight, directionRight);
                 steps++;
             } else if (!canGoForward) {
-                current.direction = Screen.TurnLeft(current.direction);
+                current = current with { Direction = Screen.TurnLeft(current.Direction) };
             } else {
-                current.point += current.direction;
+                current = current with { Point = current.Point + current.Direction };
                 steps++;
             }
             Log(current, steps);
-            // Test.Step();
         }
         return steps;
     }
 
-    void Log((Point point, Point direction) current, int steps) {
+    void Log(Move current, int steps) {
         return;
-        Console.CursorTop = current.point.Y;
-        Console.CursorLeft = current.point.X;
+        Console.CursorTop = current.Point.Y;
+        Console.CursorLeft = current.Point.X;
         Console.ForegroundColor = ConsoleColor.Red;
-        Console.Write(Screen.ToChar(current.direction));
+        Console.Write(Screen.ToChar(current.Direction));
         Console.CursorTop = end.Y + 1;
         Console.CursorLeft = 0;
         Test.Log($"steps: {steps}");
     }
 }
+
+readonly record struct Move(Point Point, Point Direction);
