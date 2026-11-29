@@ -1,9 +1,10 @@
 ﻿#!/usr/bin/env dotnet
 #:include ../generic/Test.cs
 
+Test.LogEnabled = false;
 // https://everybody.codes/event/2026/quests/18
 Test.Run((notes, part, expected) => {
-    var stacks = notes.Split(Environment.NewLine).Select(Stack.From).ToArray();
+    var stacks = notes.Split(Environment.NewLine).SelectMany(Stack.From).ToArray();
     // Log(stacks);
     int material = CastKey(stacks);
     Assert.ActualEqualsExpected(material, expected);
@@ -63,8 +64,11 @@ int CastKey(Stack[] stacks) {
 }
 
 readonly record struct Stack(int Column, int Squares) {
-    public static Stack From(string stack) {
+    public static IEnumerable<Stack> From(string stack) {
         int[] pair = [.. stack.Split(' ').Select(it => it.Split('=').Last()).Select(int.Parse)];
-        return new Stack(pair.First(), pair.Last());
+        int width = pair.Length > 2 ? pair[2] : 1;
+        for (var w = 0; w < width; w++) {
+            yield return new Stack(pair[0] + w, pair[1]);
+        }
     }
 }
