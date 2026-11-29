@@ -1,5 +1,7 @@
 ﻿// https://everybody.codes/event/2026/quests/10
 
+using System.Diagnostics.CodeAnalysis;
+
 const string noteFile = "../Notes.txt";
 string notes = File.ReadAllText(noteFile);
 const int part = 3;
@@ -15,12 +17,15 @@ long count = part == 1 ? grid.Collisions : grid.Rounds;
 Console.WriteLine(count);
 
 class Grid {
+    const char WALL = '#', EMPTY = '.';
+
     readonly HashSet<Point> walkableCells = [];
     readonly List<NullGhost> ghosts = [];
     readonly Dictionary<GhostState[], (int index, long[] collisions)> pastGhosts = new(GhostState.Comparer);
     public long Collisions { get; private set; }
     public long Rounds { get; private set; }
 
+    [SuppressMessage("ReSharper", "InvertIf")]
     public void Init(string notes) {
         string[] rows = notes.Split(Environment.NewLine);
         int width = rows.First().Length, height = rows.Length;
@@ -28,10 +33,11 @@ class Grid {
             for (var x = 0; x < width; x++) {
                 char cell = rows[y][x];
                 var point = new Point(x, y);
-                if (cell != '#') {
+                if (cell != WALL) {
                     walkableCells.Add(point);
                 }
-                if (Screen.TryParseDirection(cell, out var ghostDirection)) {
+                if (cell is not WALL and not EMPTY) {
+                    var ghostDirection = Screen.ParseDirection(cell);
                     ghosts.Add(new NullGhost(point, ghostDirection));
                 }
             }
@@ -135,16 +141,13 @@ static class Screen {
     static readonly Point LEFT = new(-1, 0);
     static readonly Point RIGHT = new(1, 0);
 
-    public static bool TryParseDirection(char c, out Point direction) {
-        direction = c switch {
-            '>' => RIGHT,
-            '<' => LEFT,
-            '^' => UP,
-            'v' => DOWN,
-            _ => default
-        };
-        return direction != default;
-    }
+    public static Point ParseDirection(char direction) => direction switch {
+        '>' => RIGHT,
+        '<' => LEFT,
+        '^' => UP,
+        'v' => DOWN,
+        _ => throw new ArgumentOutOfRangeException(nameof(direction), $"Unexpected: {direction}")
+    };
 
     public static Point TurnRight(Point direction) => new(-direction.Y, direction.X);
 }
