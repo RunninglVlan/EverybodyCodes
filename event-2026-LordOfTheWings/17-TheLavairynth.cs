@@ -20,8 +20,6 @@ class Grid {
     readonly HashSet<Point> walkableCells = [];
 
     public void Read(string grid) {
-        Console.Clear();
-        Test.Log(grid, color: ConsoleColor.Gray);
         string[] rows = grid.Split(Environment.NewLine);
         int width = rows[0].Length, height = rows.Length;
         for (var y = 0; y < height; y++) {
@@ -63,7 +61,6 @@ class Grid {
 
     int FollowRightEdge(Move current, Move target) {
         var steps = 2;
-        Log(current, steps);
         while (current != target) {
             bool canGoForward = walkableCells.Contains(current.Point + current.Direction);
             var directionRight = Screen.TurnRight(current.Direction);
@@ -77,20 +74,8 @@ class Grid {
                 current = current with { Point = current.Point + current.Direction };
                 steps++;
             }
-            Log(current, steps);
         }
         return steps;
-    }
-
-    void Log(Move current, int steps) {
-        return;
-        Console.CursorTop = current.Point.Y;
-        Console.CursorLeft = current.Point.X;
-        Console.ForegroundColor = ConsoleColor.Red;
-        Console.Write(Screen.ToChar(current.Direction));
-        Console.CursorTop = end.Y + 1;
-        Console.CursorLeft = 0;
-        Test.Log($"steps: {steps}");
     }
 }
 
