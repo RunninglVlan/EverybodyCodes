@@ -13,19 +13,17 @@ return;
 
 long CastKey(Stack[] stacks) {
     int maxSquares = stacks.Max(it => it.Squares);
-    int[] highestStacks = [.. stacks.Index().Where(it => it.Item.Squares == maxSquares).Select(it => it.Index)];
-    (int min, int max) highest = (highestStacks.Min(), highestStacks.Max());
+    int highest = stacks.Index().Where(it => it.Item.Squares == maxSquares).Select(it => it.Index).Min();
     long result = 0;
     for (int l = 0, r = stacks.Length - 1;;) {
         var left = stacks[l];
-        var right = stacks[r];
         result += left.Squares;
         // Test.Log((l, r, ((float)(l + stacks.Length - 1 - r) / stacks.Length * 100).ToString("F"), result));
         Test.Log((result, "left current", left.Column));
-        if (left.Column >= right.Column) {
+        if (l >= r) {
             break;
         }
-        bool higher = l < highest.min;
+        bool higher = l < highest;
         var next = higher ? left : stacks[++l];
         for (int i = l + 1; i <= r; i++) {
             var stack = stacks[i];
@@ -44,9 +42,10 @@ long CastKey(Stack[] stacks) {
         Test.Log((result, "left next", higher ? "higher" : "highest", next.Column), 1);
         // Test.Step();
 
+        var right = stacks[r];
         result += right.Squares;
         Test.Log((result, "right current", right.Column));
-        higher = r > highest.max;
+        higher = r > highest;
         next = higher ? right : stacks[--r];
         for (int i = r - 1; i >= l; i--) {
             var stack = stacks[i];
