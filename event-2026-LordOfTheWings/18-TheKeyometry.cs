@@ -5,7 +5,6 @@ Test.LogEnabled = false;
 // https://everybody.codes/event/2026/quests/18
 Test.Run((notes, _, expected) => {
     var stacks = notes.Split(Environment.NewLine).SelectMany(Stack.From).ToArray();
-    // Log(stacks);
     long material = CastKey(stacks);
     Assert.ActualEqualsExpected(material, expected);
 });
@@ -18,7 +17,6 @@ long CastKey(Stack[] stacks) {
     for (int l = 0, r = stacks.Length - 1;;) {
         var left = stacks[l];
         result += left.Squares;
-        // Test.Log((l, r, ((float)(l + stacks.Length - 1 - r) / stacks.Length * 100).ToString("F"), result));
         Test.Log((result, "left current", left.Column));
         if (l >= r) {
             break;
