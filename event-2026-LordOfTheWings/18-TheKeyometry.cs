@@ -66,7 +66,7 @@ long CastKey(Stack[] stacks) {
 }
 
 readonly record struct Stack(int LeftColumn, int RightColumn, int Squares) {
-    public int Width => RightColumn - LeftColumn + 1;
+    public long Width => RightColumn - LeftColumn + 1;
 
     public static Stack From(string stack) {
         int[] pair = [.. stack.Split(' ').Select(it => it.Split('=').Last()).Select(int.Parse)];
