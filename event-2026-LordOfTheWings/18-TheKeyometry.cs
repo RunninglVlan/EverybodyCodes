@@ -1,8 +1,7 @@
 ﻿#!/usr/bin/env dotnet
 #:include ../generic/Test.cs
 
-Test.From = "Part II Example";
-Test.Until = "Part II";
+Test.LogEnabled = false;
 // https://everybody.codes/event/2026/quests/18
 Test.Run((notes, _, expected) => {
     var stacks = notes.Split(Environment.NewLine).SelectMany(Stack.From).ToArray();
@@ -22,7 +21,7 @@ long CastKey(Stack[] stacks) {
         var right = stacks[r];
         result += left.Squares;
         // Test.Log((l, r, ((float)(l + stacks.Length - 1 - r) / stacks.Length * 100).ToString("F"), result));
-        // Test.Log((result, "left current", left.Column));
+        Test.Log((result, "left current", left.Column));
         if (left.Column >= right.Column) {
             break;
         }
@@ -42,11 +41,11 @@ long CastKey(Stack[] stacks) {
         long times = next.Column - left.Column - 1;
         int min = int.Min(left.Squares, next.Squares);
         result += min * times;
-        //Test.Log((result, "left next", higher ? "higher" : "highest", next.Column), 1);
+        Test.Log((result, "left next", higher ? "higher" : "highest", next.Column), 1);
         // Test.Step();
 
         result += right.Squares;
-        //Test.Log((result, "right current", right.Column));
+        Test.Log((result, "right current", right.Column));
         higher = r > highest.max;
         next = higher ? right : stacks[--r];
         for (int i = r - 1; i >= l; i--) {
@@ -63,7 +62,7 @@ long CastKey(Stack[] stacks) {
         times = right.Column - next.Column - 1;
         min = int.Min(right.Squares, next.Squares);
         result += min * times;
-        //Test.Log((result, "right next", higher ? "higher" : "highest", next.Column), 1);
+        Test.Log((result, "right next", higher ? "higher" : "highest", next.Column), 1);
         // Test.Step();
     }
     return result;
