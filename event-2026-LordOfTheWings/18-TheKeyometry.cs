@@ -13,12 +13,10 @@ long CastKey(Stack[] stacks) {
     int maxSquares = stacks.Max(it => it.Squares);
     int highest = stacks.Index().Where(it => it.Item.Squares == maxSquares).Select(it => it.Index).Min();
     long result = 0;
-    for (int l = 0, r = stacks.Length - 1;;) {
+    var l = 0;
+    for (int r = stacks.Length - 1; l < r;) {
         var left = stacks[l];
-        result += left.Squares * left.Width;
-        if (l >= r) {
-            break;
-        }
+        result += left.SquaresTotal;
         bool higher = l < highest;
         var next = higher ? left : stacks[++l];
         for (int i = l + 1; i <= r; i++) {
@@ -32,12 +30,11 @@ long CastKey(Stack[] stacks) {
                 break;
             }
         }
-        long times = next.LeftColumn - left.RightColumn - 1;
-        int min = int.Min(left.Squares, next.Squares);
-        result += min * times;
+        long gap = next.LeftColumn - left.RightColumn - 1;
+        result += int.Min(left.Squares, next.Squares) * gap;
 
         var right = stacks[r];
-        result += right.Squares * right.Width;
+        result += right.SquaresTotal;
         higher = r > highest;
         next = higher ? right : stacks[--r];
         for (int i = r - 1; i >= l; i--) {
@@ -51,15 +48,15 @@ long CastKey(Stack[] stacks) {
                 break;
             }
         }
-        times = right.LeftColumn - next.RightColumn - 1;
-        min = int.Min(right.Squares, next.Squares);
-        result += min * times;
+        gap = right.LeftColumn - next.RightColumn - 1;
+        result += int.Min(right.Squares, next.Squares) * gap;
     }
-    return result;
+    return result + stacks[l].SquaresTotal;
 }
 
 readonly record struct Stack(int LeftColumn, int RightColumn, int Squares) {
-    public long Width => RightColumn - LeftColumn + 1;
+    public long SquaresTotal => Squares * Width;
+    long Width => RightColumn - LeftColumn + 1;
 
     public static Stack From(string stack) {
         int[] pair = [.. stack.Split(' ').Select(it => it.Split('=').Last()).Select(int.Parse)];
