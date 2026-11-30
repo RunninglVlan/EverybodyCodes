@@ -18,15 +18,16 @@ long CastKey(Stack[] stacks) {
     (int min, int max) highest = (highestStacks.Min(), highestStacks.Max());
     long result = 0;
     for (int l = 0, r = stacks.Length - 1;;) {
-        var current = stacks[l];
-        result += current.Squares;
+        var left = stacks[l];
+        var right = stacks[r];
+        result += left.Squares;
         // Test.Log((l, r, ((float)(l + stacks.Length - 1 - r) / stacks.Length * 100).ToString("F"), result));
-        // Test.Log((result, "left current", current.Column));
-        if (l >= r) {
+        // Test.Log((result, "left current", left.Column));
+        if (left.Column >= right.Column) {
             break;
         }
         bool higher = l < highest.min;
-        var next = higher ? current : stacks[++l];
+        var next = higher ? left : stacks[++l];
         for (int i = l + 1; i <= r; i++) {
             var stack = stacks[i];
             if (stack.Squares <= next.Squares) {
@@ -38,17 +39,16 @@ long CastKey(Stack[] stacks) {
                 break;
             }
         }
-        long times = next.Column - current.Column - 1;
-        int min = int.Min(current.Squares, next.Squares);
+        long times = next.Column - left.Column - 1;
+        int min = int.Min(left.Squares, next.Squares);
         result += min * times;
         //Test.Log((result, "left next", higher ? "higher" : "highest", next.Column), 1);
         // Test.Step();
 
-        current = stacks[r];
-        result += current.Squares;
-        //Test.Log((result, "right current", current.Column));
+        result += right.Squares;
+        //Test.Log((result, "right current", right.Column));
         higher = r > highest.max;
-        next = higher ? current : stacks[--r];
+        next = higher ? right : stacks[--r];
         for (int i = r - 1; i >= l; i--) {
             var stack = stacks[i];
             if (stack.Squares <= next.Squares) {
@@ -60,8 +60,8 @@ long CastKey(Stack[] stacks) {
                 break;
             }
         }
-        times = current.Column - next.Column - 1;
-        min = int.Min(current.Squares, next.Squares);
+        times = right.Column - next.Column - 1;
+        min = int.Min(right.Squares, next.Squares);
         result += min * times;
         //Test.Log((result, "right next", higher ? "higher" : "highest", next.Column), 1);
         // Test.Step();
