@@ -11,54 +11,62 @@ Test.Run((notes, _, expected) => {
 
 class Stacks {
     Stack[] stacks = null!;
+    int highest;
 
     public void Read(string notes) {
         stacks = [.. notes.Split(Environment.NewLine).Select(Stack.From)];
+        int maxSquares = stacks.Max(it => it.Squares);
+        highest = stacks.Index().Where(it => it.Item.Squares == maxSquares).Select(it => it.Index).Min();
     }
 
     public long CastKey() {
-        int maxSquares = stacks.Max(it => it.Squares);
-        int highest = stacks.Index().Where(it => it.Item.Squares == maxSquares).Select(it => it.Index).Min();
         long result = 0;
         var l = 0;
         for (int r = stacks.Length - 1; l < r;) {
-            var left = stacks[l];
-            result += left.SquaresTotal;
-            bool higher = l < highest;
-            var next = higher ? left : stacks[++l];
-            for (int i = l + 1; i <= r; i++) {
-                var stack = stacks[i];
-                if (stack.Squares <= next.Squares) {
-                    continue;
-                }
-                next = stack;
-                l = i;
-                if (higher) {
-                    break;
-                }
-            }
-            long gap = next.LeftColumn - left.RightColumn - 1;
-            result += int.Min(left.Squares, next.Squares) * gap;
-
-            var right = stacks[r];
-            result += right.SquaresTotal;
-            higher = r > highest;
-            next = higher ? right : stacks[--r];
-            for (int i = r - 1; i >= l; i--) {
-                var stack = stacks[i];
-                if (stack.Squares <= next.Squares) {
-                    continue;
-                }
-                next = stack;
-                r = i;
-                if (higher) {
-                    break;
-                }
-            }
-            gap = right.LeftColumn - next.RightColumn - 1;
-            result += int.Min(right.Squares, next.Squares) * gap;
+            result += CastFromLeft(ref l, r);
+            result += CastFromRight(ref r, l);
         }
         return result + stacks[l].SquaresTotal;
+    }
+
+    long CastFromLeft(ref int l, int r) {
+        var current = stacks[l];
+        long result = current.SquaresTotal;
+        bool higher = l < highest;
+        var next = higher ? current : stacks[++l];
+        for (int i = l + 1; i <= r; i++) {
+            var stack = stacks[i];
+            if (stack.Squares <= next.Squares) {
+                continue;
+            }
+            next = stack;
+            l = i;
+            if (higher) {
+                break;
+            }
+        }
+        long gap = next.LeftColumn - current.RightColumn - 1;
+        return result + int.Min(current.Squares, next.Squares) * gap;
+    }
+
+    long CastFromRight(ref int r, int l) {
+        var current = stacks[r];
+        long result = current.SquaresTotal;
+        bool higher = r > highest;
+        var next = higher ? current : stacks[--r];
+        for (int i = r - 1; i >= l; i--) {
+            var stack = stacks[i];
+            if (stack.Squares <= next.Squares) {
+                continue;
+            }
+            next = stack;
+            r = i;
+            if (higher) {
+                break;
+            }
+        }
+        long gap = current.LeftColumn - next.RightColumn - 1;
+        return result + int.Min(current.Squares, next.Squares) * gap;
     }
 }
 
